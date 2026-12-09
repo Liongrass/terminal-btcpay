@@ -42,7 +42,7 @@
                 </select>
                 <div class="form-text">
                     <strong>Admin</strong> can move funds and manage channels. <strong>Read-Only</strong>
-                    can only look. <strong>Custodial</strong> is scoped to one account's balance.
+                    can only look. <strong>Account</strong> is scoped to one account's balance.
                 </div>
                 <span asp-validation-for="Type" class="text-danger"></span>
             </div>
@@ -59,7 +59,7 @@
                     </select>
                     <input type="hidden" asp-for="AccountId"/>
                     <div class="form-text">
-                        litd has no accounts, so a Custodial session cannot be created yet.
+                        litd has no accounts, so an Account session cannot be created yet.
                     </div>
                 }
                 else

@@ -29,12 +29,12 @@ public static class TerminalConnect
 
     public static string PairingUrl(Session session)
     {
-        var payload = $"{session.PairingSecretMnemonic}||{session.MailboxServerAddr}||{TypeLabel(session.SessionType)}";
+        var payload = $"{session.PairingSecretMnemonic}||{session.MailboxServerAddr}||{PairingTypeLabel(session.SessionType)}";
         return $"{BaseUrl}#/connect/pair/{Convert.ToBase64String(Encoding.ASCII.GetBytes(payload))}";
     }
 
     /// <summary>
-    /// The session types this plugin offers, with the labels Terminal uses for them.
+    /// The session types this plugin offers.
     /// </summary>
     /// <remarks>
     /// Custom is missing on purpose: litd's AddSession rejects it outright unless the request carries
@@ -49,8 +49,22 @@ public static class TerminalConnect
         SessionType.TypeMacaroonAccount
     ];
 
-    /// <summary>The human-readable session type Terminal expects in the third field of the payload.</summary>
-    public static string TypeLabel(SessionType type) => type switch
+    /// <summary>What this plugin calls a session type on screen.</summary>
+    /// <remarks>
+    /// Terminal's own word for every type but one: an account session is "Account" here, after the litd
+    /// account it is scoped to, where Terminal calls it "Custodial". Never put this in a pairing payload -
+    /// that is what <see cref="PairingTypeLabel"/> is for.
+    /// </remarks>
+    public static string TypeLabel(SessionType type) =>
+        type is SessionType.TypeMacaroonAccount ? "Account" : PairingTypeLabel(type);
+
+    /// <summary>The session type as Terminal expects it in the third field of a pairing payload.</summary>
+    /// <remarks>
+    /// Terminal's vocabulary, copied from litd's web UI (<c>typeLabel</c> in
+    /// <c>app/src/store/models/session.ts</c>), and not this plugin's to rename: Terminal parses the
+    /// payload strictly, so a label it does not know would break pairing.
+    /// </remarks>
+    public static string PairingTypeLabel(SessionType type) => type switch
     {
         SessionType.TypeMacaroonReadonly => "Read-Only",
         SessionType.TypeMacaroonAdmin => "Admin",

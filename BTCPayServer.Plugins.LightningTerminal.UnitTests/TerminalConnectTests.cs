@@ -43,13 +43,36 @@ public class TerminalConnectTests
         Assert.EndsWith("terminal.lightning.engineering", url[..hash]);
     }
 
+    [Fact]
+    public void AnAccountSessionIsPairedUnderTerminalsOwnWordForIt()
+    {
+        // This plugin shows these as "Account", but the payload is Terminal's to parse, and Terminal calls
+        // them "Custodial". One-click Connect only ever mints admin sessions, so the test above would not
+        // notice the on-screen label leaking into the payload.
+        var url = TerminalConnect.PairingUrl(SessionWith(SessionType.TypeMacaroonAccount));
+
+        const string route = "#/connect/pair/";
+        var encoded = url[(url.IndexOf(route, StringComparison.Ordinal) + route.Length)..];
+        var payload = Encoding.ASCII.GetString(Convert.FromBase64String(encoded));
+        Assert.EndsWith("||Custodial", payload);
+    }
+
     [Theory]
     [InlineData(SessionType.TypeMacaroonAdmin, "Admin")]
     [InlineData(SessionType.TypeMacaroonReadonly, "Read-Only")]
     [InlineData(SessionType.TypeMacaroonCustom, "Custom")]
     [InlineData(SessionType.TypeMacaroonAccount, "Custodial")]
     [InlineData(SessionType.TypeUiPassword, "LiT UI Password")]
-    public void TypeLabelsMatchTerminalsVocabulary(SessionType type, string expected) =>
+    public void PairingTypeLabelsMatchTerminalsVocabulary(SessionType type, string expected) =>
+        Assert.Equal(expected, TerminalConnect.PairingTypeLabel(type));
+
+    [Theory]
+    [InlineData(SessionType.TypeMacaroonAdmin, "Admin")]
+    [InlineData(SessionType.TypeMacaroonReadonly, "Read-Only")]
+    [InlineData(SessionType.TypeMacaroonCustom, "Custom")]
+    [InlineData(SessionType.TypeMacaroonAccount, "Account")]
+    [InlineData(SessionType.TypeUiPassword, "LiT UI Password")]
+    public void OnScreenTypeLabelsDifferFromTerminalsOnlyForAccounts(SessionType type, string expected) =>
         Assert.Equal(expected, TerminalConnect.TypeLabel(type));
 }
 
@@ -89,7 +112,7 @@ public class CreatableSessionTypeTests
     public void EveryOfferedTypeHasALabelTerminalUnderstands()
     {
         foreach (var type in TerminalConnect.CreatableTypes)
-            Assert.NotEqual("Unknown", TerminalConnect.TypeLabel(type));
+            Assert.NotEqual("Unknown", TerminalConnect.PairingTypeLabel(type));
     }
 
     [Fact]

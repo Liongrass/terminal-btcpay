@@ -118,10 +118,11 @@ your node never has to be reachable from the internet. The phrase travels in the
 stays in the browser and is never sent to Terminal's web server.
 
 **Generate pairing phrase** is the manual counterpart: pick the label, type (Admin, Read-Only or
-Custodial), lifetime and mailbox server, and it hands you the phrase for any LNC client. A Custodial
-session is scoped to one of litd's accounts, which the form lists from litd directly. Custom sessions
-are not offered — litd rejects that type unless the request carries explicit macaroon permissions, so
-it would need a permissions editor to be worth anything.
+Account), lifetime and mailbox server, and it hands you the phrase for any LNC client. An Account
+session is scoped to one of litd's accounts, which the form lists from litd directly. Terminal on the
+web calls the same type Custodial. Custom sessions are not offered — litd rejects that type unless
+the request carries explicit macaroon permissions, so it would need a permissions editor to be worth
+anything.
 
 A phrase pairs one client, once. Sessions are listed on the plugin page with their state, and can be
 revoked there.
@@ -129,7 +130,7 @@ revoked there.
 ## Accounts
 
 An account caps how much can be spent through it — a ceiling, not a transfer, so nothing leaves the
-node until the account actually pays something. Pair one with a Custodial session to hand someone a
+node until the account actually pays something. Pair one with an Account session to hand someone a
 budget rather than your node.
 
 **Create new account** takes a label (optional, unique when set), a starting balance in satoshis, and
