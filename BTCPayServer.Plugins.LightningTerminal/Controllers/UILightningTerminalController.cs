@@ -17,12 +17,21 @@ namespace BTCPayServer.Plugins.LightningTerminal.Controllers;
 /// install or remove it, how to pair Terminal on the web with it, and how to read its logs.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Every action is gated on <see cref="Policies.CanModifyServerSettings"/>. litd holds LND's admin
 /// macaroon, and a pairing phrase minted here is an admin credential for the node, so this is
 /// server-owner territory - there is no read-only tier that would be safe to expose more widely.
+/// </para>
+/// <para>
+/// No response may be stored, either. Connect's redirect, a freshly minted session and a revealed
+/// account macaroon each carry a credential in the response itself, and a browser that kept a copy
+/// would hand it to whoever next presses Back on that machine. It is set here rather than on those
+/// actions so that a new one that shows a credential is covered without anyone having to remember.
+/// </para>
 /// </remarks>
 [Authorize(AuthenticationSchemes = AuthenticationSchemes.Cookie, Policy = Policies.CanModifyServerSettings)]
 [AutoValidateAntiforgeryToken]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("server/plugins/lightning-terminal")]
 public class UILightningTerminalController(
     LitdStatusService statusService,
