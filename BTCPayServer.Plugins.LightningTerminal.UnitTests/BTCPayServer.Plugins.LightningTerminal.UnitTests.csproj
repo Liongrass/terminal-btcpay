@@ -19,6 +19,11 @@
     <!-- Reference vectors produced by gopkg.in/macaroon.v2, the library lnd itself uses. Regenerate
          with scripts/macaroon-vectors.go when the format or the cases need to change. -->
     <None Include="macaroon-vectors.json" CopyToOutputDirectory="PreserveNewest"/>
+    <!-- The plugin's view sources, for ViewMarkupTests: it checks their text, which the compiled views
+         no longer carry. -->
+    <None Include="..\BTCPayServer.Plugins.LightningTerminal\Views\**\*.cshtml"
+          Link="Views\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 
   <ItemGroup>

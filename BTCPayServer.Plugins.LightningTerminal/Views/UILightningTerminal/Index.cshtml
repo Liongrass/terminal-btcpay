@@ -306,8 +306,10 @@
                             </td>
                             <td class="text-end text-nowrap">
                                 <form method="post" asp-action="RemoveAccount" asp-route-id="@account.Id" class="d-inline">
+                                    @* The label goes through data-account, never into the handler - see Account.cshtml. *@
                                     <button type="submit" class="btn btn-link btn-sm p-0 text-danger"
-                                            onclick="return confirm('Remove @account.Display? Anything paired to it stops working.');">
+                                            data-account="@account.Display"
+                                            onclick="return confirm('Remove ' + this.dataset.account + '? Anything paired to it stops working.');">
                                         Remove
                                     </button>
                                 </form>

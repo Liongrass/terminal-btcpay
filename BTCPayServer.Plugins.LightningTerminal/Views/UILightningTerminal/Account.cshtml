@@ -14,8 +14,15 @@
         <h2 class="mb-0">@account.Display</h2>
     </nav>
     <form method="post" asp-action="RemoveAccount" asp-route-id="@account.Id">
+        @* The label rides in data-account and the handler stays constant text, for two reasons. The
+           label is litd's, and anything holding account:write can set it - an admin LNC session
+           included - so it must never be parsed as script: HTML-encoding does not stop that inside a
+           handler, because the browser decodes the attribute before running it. And BTCPay's CSP admits
+           an inline handler only by a hash of its HTML-encoded text, so a handler that interpolated a
+           label with an apostrophe in it would be blocked, and the form would submit unconfirmed. *@
         <button type="submit" class="btn btn-outline-danger"
-                onclick="return confirm('Remove @account.Display? Anything paired to it stops working.');">
+                data-account="@account.Display"
+                onclick="return confirm('Remove ' + this.dataset.account + '? Anything paired to it stops working.');">
             Remove account
         </button>
     </form>
