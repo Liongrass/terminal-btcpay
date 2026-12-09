@@ -321,7 +321,7 @@ public class UILightningTerminalController(
     {
         try
         {
-            return View(await DetailViewModelAsync(id, macaroon: null, cancellationToken));
+            return View(DetailViewModel(await client.AccountInfoAsync(id, cancellationToken), macaroon: null));
         }
         catch (Exception ex) when (ex is RpcException or LitdNotReadyException)
         {
@@ -345,8 +345,12 @@ public class UILightningTerminalController(
     {
         try
         {
-            var macaroon = await accountMacaroon.BakeAsync(id, cancellationToken);
-            return View(nameof(Account), await DetailViewModelAsync(id, macaroon, cancellationToken));
+            // Looked up before baking, and baked for the ID litd returns rather than the one in the URL.
+            // Baking asks lnd for the account's root key, and lnd generates and stores one for any ID it
+            // has not seen - so an ID naming no account would leave an orphaned root key in lnd's store.
+            var account = await client.AccountInfoAsync(id, cancellationToken);
+            var macaroon = await accountMacaroon.BakeAsync(account.Id, cancellationToken);
+            return View(nameof(Account), DetailViewModel(account, macaroon));
         }
         catch (Exception ex) when (ex is RpcException or LitdNotReadyException or FormatException)
         {
@@ -356,11 +360,8 @@ public class UILightningTerminalController(
         }
     }
 
-    private async Task<AccountDetailViewModel> DetailViewModelAsync(
-        string id, string? macaroon, CancellationToken cancellationToken)
-    {
-        var account = await client.AccountInfoAsync(id, cancellationToken);
-        return new AccountDetailViewModel
+    private static AccountDetailViewModel DetailViewModel(Litrpc.Account account, string? macaroon) =>
+        new()
         {
             Account = ToViewModel(account),
             LastUpdate = DateTimeOffset.FromUnixTimeSeconds(account.LastUpdate),
@@ -371,7 +372,6 @@ public class UILightningTerminalController(
                 .ToList(),
             Macaroon = macaroon
         };
-    }
 
     [HttpPost("accounts/{id}/remove")]
     public async Task<IActionResult> RemoveAccount(string id, CancellationToken cancellationToken)
